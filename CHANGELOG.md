@@ -1,5 +1,29 @@
 # Changelog
 
+## [v1.8.2](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.8.2)
+
+[Compare to previous version](https://github.com/hetznercloud/packer-plugin-hcloud/compare/v1.8.1...v1.8.2)
+
+### Bug Fixes
+
+- update Go to mitigate CVE-2026-111943 (#410) ([e6f01ef](https://github.com/hetznercloud/packer-plugin-hcloud/commit/e6f01ef992ba5cc2feb5da6c2b20440f464a9c20))
+
+## [v1.8.1](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.8.1)
+
+[Compare to previous version](https://github.com/hetznercloud/packer-plugin-hcloud/compare/v1.8.0...v1.8.1)
+
+### Bug Fixes
+
+- update dependencies ([5ad184d](https://github.com/hetznercloud/packer-plugin-hcloud/commit/5ad184d7eb87bfcc5817ae66dbd2715b16378d89))
+
+## [v1.8.0](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.8.0)
+
+[Compare to previous version](https://github.com/hetznercloud/packer-plugin-hcloud/compare/v1.7.2...v1.8.0)
+
+### Features
+
+- show warning message on deprecated server types (#389) ([faedc14](https://github.com/hetznercloud/packer-plugin-hcloud/commit/faedc14d71e3a5053ef37f352913d00cf566fc0d))
+
 ## [v1.7.2](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.7.2)
 
 ### Bug Fixes
