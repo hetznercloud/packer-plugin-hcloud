@@ -135,6 +135,11 @@ builder.
 <!-- End of code generated from the comments of the SSHTemporaryKeyPair struct in communicator/config.go; -->
 
 
+- `ssh_interface` (string) - Selects which server IP address the communicator
+  should use. Valid values are `public_ipv4`, `public_ipv6`, and
+  `private_ipv4`. When unset, the builder uses the first available IP in the
+  default order described above.
+
 - `rescue` (string) - Enable and boot in to the specified rescue system. This
   enables simple installation of custom operating systems. `linux64` or `linux32`
 
@@ -144,11 +149,6 @@ builder.
 
 - `networks` (array of integers) - List of Network IDs which should be
   attached to the server private network interface at creation time.
-
-- `ssh_interface` (string) - Selects which server IP address the communicator
-  should use. Valid values are `public_ipv4`, `public_ipv6`, and
-  `private_ipv4`. When unset, the builder uses the first available IP in the
-  default order described above.
 
 - `public_ipv4` (string) - ID, name or IP address of a pre-allocated Hetzner
   Primary IPv4 address to use for the created server.
