@@ -23,6 +23,12 @@ import (
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
+const (
+	SSHInterfacePublicIPv4  = "public_ipv4"
+	SSHInterfacePublicIPv6  = "public_ipv6"
+	SSHInterfacePrivateIPv4 = "private_ipv4"
+)
+
 type Config struct {
 	common.PackerConfig `mapstructure:",squash"`
 	Comm                communicator.Config `mapstructure:",squash"`
@@ -156,24 +162,24 @@ func (c *Config) Prepare(raws ...any) ([]string, error) {
 	}
 	if c.SSHInterface != "" {
 		switch c.SSHInterface {
-		case "public_ipv4":
+		case SSHInterfacePublicIPv4:
 			if c.PublicIPv4Disabled {
 				errs = packersdk.MultiErrorAppend(
-					errs, errors.New("ssh_interface public_ipv4 cannot be used when public_ipv4_disabled is set"))
+					errs, fmt.Errorf("ssh_interface %s cannot be used when public_ipv4_disabled is set", SSHInterfacePublicIPv4))
 			}
-		case "public_ipv6":
+		case SSHInterfacePublicIPv6:
 			if c.PublicIPv6Disabled {
 				errs = packersdk.MultiErrorAppend(
-					errs, errors.New("ssh_interface public_ipv6 cannot be used when public_ipv6_disabled is set"))
+					errs, fmt.Errorf("ssh_interface %s cannot be used when public_ipv6_disabled is set", SSHInterfacePublicIPv6))
 			}
-		case "private_ipv4":
+		case SSHInterfacePrivateIPv4:
 			if len(c.Networks) == 0 {
 				errs = packersdk.MultiErrorAppend(
-					errs, errors.New("ssh_interface private_ipv4 requires at least one network"))
+					errs, fmt.Errorf("ssh_interface %s requires at least one network", SSHInterfacePrivateIPv4))
 			}
 		default:
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("ssh_interface must be one of public_ipv4, public_ipv6, or private_ipv4"))
+				errs, fmt.Errorf("ssh_interface must be one of %s, %s, or %s", SSHInterfacePublicIPv4, SSHInterfacePublicIPv6, SSHInterfacePrivateIPv4))
 		}
 	}
 

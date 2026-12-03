@@ -341,11 +341,11 @@ func selectedServerIP(server *hcloud.Server, sshInterface string) string {
 	switch sshInterface {
 	case "":
 		return firstAvailableIP(server)
-	case "public_ipv4":
+	case SSHInterfacePublicIPv4:
 		return publicIPv4(server)
-	case "public_ipv6":
+	case SSHInterfacePublicIPv6:
 		return publicIPv6(server)
-	case "private_ipv4":
+	case SSHInterfacePrivateIPv4:
 		return privateIPv4(server)
 	default:
 		return ""
