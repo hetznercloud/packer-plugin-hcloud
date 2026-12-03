@@ -1,5 +1,25 @@
 # Changelog
 
+## [v1.9.0](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.9.0)
+
+[Compare to previous version](https://github.com/hetznercloud/packer-plugin-hcloud/compare/v1.8.2...v1.9.0)
+
+### Support for DSA ssh keys was removed
+
+This release removes support for DSA (ssh-dss) SSH keys. golang.org/x/crypto v0.59.0 removed DSA from x/crypto/ssh, and OpenSSH no longer supports it.
+
+Builds that set `temporary_key_pair_type = "dsa"` or use a DSA private key, such as in `ssh_private_key_file`, now fail config validation. Use ed25519, ecdsa, or rsa keys instead.
+
+See the [packer-plugin-sdk v0.6.14 release](https://github.com/hashicorp/packer-plugin-sdk/releases/tag/v0.6.14) for more details.
+
+### Features
+
+- add ssh_interface config to select the server ip used for ssh connections (#417) ([8225a8c](https://github.com/hetznercloud/packer-plugin-hcloud/commit/8225a8cca5cec8a1fc2336b6030a5a5df1495544))
+
+### Bug Fixes
+
+- update module github.com/hashicorp/packer-plugin-sdk to v0.6.14 (#413) ([c55a5e1](https://github.com/hetznercloud/packer-plugin-hcloud/commit/c55a5e1fab996878a1fe4e42d5514a837167f09b))
+
 ## [v1.8.2](https://github.com/hetznercloud/packer-plugin-hcloud/releases/tag/v1.8.2)
 
 [Compare to previous version](https://github.com/hetznercloud/packer-plugin-hcloud/compare/v1.8.1...v1.8.2)
