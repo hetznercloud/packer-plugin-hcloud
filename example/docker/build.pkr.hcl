@@ -31,7 +31,9 @@ source "hcloud" "docker" {
     resize_rootfs: false
   EOF
 
-  ssh_username = "root"
+  ssh_username  = "root"
+  # Uncomment to connect over IPv6 instead of the default (IPv4, then IPv6, then private IPv4).
+  # ssh_interface = "public_ipv6"
 
   snapshot_name = "docker-{{ timestamp }}"
   snapshot_labels = {

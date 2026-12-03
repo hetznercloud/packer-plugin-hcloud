@@ -23,6 +23,12 @@ import (
 	"github.com/hetznercloud/hcloud-go/v2/hcloud"
 )
 
+const (
+	SSHInterfacePublicIPv4  = "public_ipv4"
+	SSHInterfacePublicIPv6  = "public_ipv6"
+	SSHInterfacePrivateIPv4 = "private_ipv4"
+)
+
 type Config struct {
 	common.PackerConfig `mapstructure:",squash"`
 	Comm                communicator.Config `mapstructure:",squash"`
@@ -49,6 +55,7 @@ type Config struct {
 	SSHKeysLabels      map[string]string `mapstructure:"ssh_keys_labels"`
 
 	Networks           []int64  `mapstructure:"networks"`
+	SSHInterface       string   `mapstructure:"ssh_interface"`
 	PublicIPv4         string   `mapstructure:"public_ipv4"`
 	PublicIPv4Disabled bool     `mapstructure:"public_ipv4_disabled"`
 	PublicIPv6         string   `mapstructure:"public_ipv6"`
@@ -151,6 +158,28 @@ func (c *Config) Prepare(raws ...any) ([]string, error) {
 		if _, err := os.Stat(c.UserDataFile); err != nil {
 			errs = packersdk.MultiErrorAppend(
 				errs, fmt.Errorf("user_data_file not found: %s", c.UserDataFile))
+		}
+	}
+	if c.SSHInterface != "" {
+		switch c.SSHInterface {
+		case SSHInterfacePublicIPv4:
+			if c.PublicIPv4Disabled {
+				errs = packersdk.MultiErrorAppend(
+					errs, fmt.Errorf("ssh_interface %s cannot be used when public_ipv4_disabled is set", SSHInterfacePublicIPv4))
+			}
+		case SSHInterfacePublicIPv6:
+			if c.PublicIPv6Disabled {
+				errs = packersdk.MultiErrorAppend(
+					errs, fmt.Errorf("ssh_interface %s cannot be used when public_ipv6_disabled is set", SSHInterfacePublicIPv6))
+			}
+		case SSHInterfacePrivateIPv4:
+			if len(c.Networks) == 0 {
+				errs = packersdk.MultiErrorAppend(
+					errs, fmt.Errorf("ssh_interface %s requires at least one network", SSHInterfacePrivateIPv4))
+			}
+		default:
+			errs = packersdk.MultiErrorAppend(
+				errs, fmt.Errorf("ssh_interface must be one of %s, %s, or %s", SSHInterfacePublicIPv4, SSHInterfacePublicIPv6, SSHInterfacePrivateIPv4))
 		}
 	}
 

@@ -93,10 +93,11 @@ func TestStepCreateServer(t *testing.T) {
 			},
 		},
 		{
-			Name: "happy with firewall",
+			Name: "happy with firewall and public ipv6 communicator",
 			Step: &stepCreateServer{},
 			SetupConfigFunc: func(c *Config) {
 				c.Firewalls = []string{"allow-ssh"}
+				c.SSHInterface = "public_ipv6"
 			},
 			SetupStateFunc: func(state multistep.StateBag) {
 				state.Put(StateSSHKeyID, int64(1))
@@ -136,7 +137,7 @@ func TestStepCreateServer(t *testing.T) {
 					},
 					Status: 201,
 					JSONRaw: `{
-						"server": { "id": 8, "name": "dummy-server", "public_net": { "ipv4": { "ip": "127.0.0.1" }, "ipv6": { "ip": "::1" }}},
+						"server": { "id": 8, "name": "dummy-server", "public_net": { "ipv4": { "ip": "127.0.0.1" }, "ipv6": { "ip": "2a01:4f8:1c19:1403::/64" }}},
 						"action": { "id": 3, "status": "running" }
 					}`,
 				},
@@ -172,6 +173,10 @@ func TestStepCreateServer(t *testing.T) {
 				instanceID, ok := state.Get(StateInstanceID).(int64)
 				assert.True(t, ok)
 				assert.Equal(t, int64(8), instanceID)
+
+				serverIP, ok := state.Get(StateServerIP).(string)
+				assert.True(t, ok)
+				assert.Equal(t, "2a01:4f8:1c19:1403::1", serverIP)
 			},
 		},
 		{
@@ -772,6 +777,15 @@ func TestStepCreateServer(t *testing.T) {
 }
 
 func TestFirstAvailableIP(t *testing.T) {
+	server := &hcloud.Server{
+		PublicNet: hcloud.ServerPublicNetFromSchema(schema.ServerPublicNet{
+			IPv4: schema.ServerPublicNetIPv4{ID: 1, IP: "1.2.3.4"},
+			IPv6: schema.ServerPublicNetIPv6{ID: 2, IP: "2a01:4f8:1c19:1403::/64"},
+		}),
+		PrivateNet: []hcloud.ServerPrivateNet{
+			hcloud.ServerPrivateNetFromSchema(schema.ServerPrivateNet{Network: 3, IP: "10.0.0.1"}),
+		},
+	}
 	testCases := []struct {
 		name   string
 		server *hcloud.Server
@@ -783,17 +797,9 @@ func TestFirstAvailableIP(t *testing.T) {
 			want:   "",
 		},
 		{
-			name: "public_ipv4",
-			server: &hcloud.Server{
-				PublicNet: hcloud.ServerPublicNetFromSchema(schema.ServerPublicNet{
-					IPv4: schema.ServerPublicNetIPv4{ID: 1, IP: "1.2.3.4"},
-					IPv6: schema.ServerPublicNetIPv6{ID: 2, IP: "2a01:4f8:1c19:1403::/64"},
-				}),
-				PrivateNet: []hcloud.ServerPrivateNet{
-					hcloud.ServerPrivateNetFromSchema(schema.ServerPrivateNet{Network: 3, IP: "10.0.0.1"}),
-				},
-			},
-			want: "1.2.3.4",
+			name:   "public_ipv4",
+			server: server,
+			want:   "1.2.3.4",
 		},
 		{
 			name: "public_ipv6",
@@ -821,6 +827,60 @@ func TestFirstAvailableIP(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			result := firstAvailableIP(testCase.server)
 			assert.Equal(t, testCase.want, result)
+		})
+	}
+}
+
+func TestSelectedServerIP(t *testing.T) {
+	server := &hcloud.Server{
+		PublicNet: hcloud.ServerPublicNetFromSchema(schema.ServerPublicNet{
+			IPv4: schema.ServerPublicNetIPv4{ID: 1, IP: "1.2.3.4"},
+			IPv6: schema.ServerPublicNetIPv6{ID: 2, IP: "2a01:4f8:1c19:1403::/64"},
+		}),
+		PrivateNet: []hcloud.ServerPrivateNet{
+			hcloud.ServerPrivateNetFromSchema(schema.ServerPrivateNet{Network: 3, IP: "10.0.0.1"}),
+		},
+	}
+	testCases := []struct {
+		name         string
+		server       *hcloud.Server
+		sshInterface string
+		want         string
+	}{
+		{
+			name:         "default",
+			server:       server,
+			sshInterface: "",
+			want:         "1.2.3.4",
+		},
+		{
+			name:         "public_ipv4",
+			server:       server,
+			sshInterface: "public_ipv4",
+			want:         "1.2.3.4",
+		},
+		{
+			name:         "public_ipv6",
+			server:       server,
+			sshInterface: "public_ipv6",
+			want:         "2a01:4f8:1c19:1403::1",
+		},
+		{
+			name:         "private_ipv4",
+			server:       server,
+			sshInterface: "private_ipv4",
+			want:         "10.0.0.1",
+		},
+		{
+			name:         "missing selected ip",
+			server:       &hcloud.Server{},
+			sshInterface: "private_ipv4",
+			want:         "",
+		},
+	}
+	for _, testCase := range testCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			assert.Equal(t, testCase.want, selectedServerIP(testCase.server, testCase.sshInterface))
 		})
 	}
 }
