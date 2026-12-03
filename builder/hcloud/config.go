@@ -156,7 +156,21 @@ func (c *Config) Prepare(raws ...any) ([]string, error) {
 	}
 	if c.SSHInterface != "" {
 		switch c.SSHInterface {
-		case "public_ipv4", "public_ipv6", "private_ipv4":
+		case "public_ipv4":
+			if c.PublicIPv4Disabled {
+				errs = packersdk.MultiErrorAppend(
+					errs, errors.New("ssh_interface public_ipv4 cannot be used when public_ipv4_disabled is set"))
+			}
+		case "public_ipv6":
+			if c.PublicIPv6Disabled {
+				errs = packersdk.MultiErrorAppend(
+					errs, errors.New("ssh_interface public_ipv6 cannot be used when public_ipv6_disabled is set"))
+			}
+		case "private_ipv4":
+			if len(c.Networks) == 0 {
+				errs = packersdk.MultiErrorAppend(
+					errs, errors.New("ssh_interface private_ipv4 requires at least one network"))
+			}
 		default:
 			errs = packersdk.MultiErrorAppend(
 				errs, errors.New("ssh_interface must be one of public_ipv4, public_ipv6, or private_ipv4"))
