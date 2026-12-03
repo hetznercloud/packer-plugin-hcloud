@@ -161,6 +161,9 @@ func (s *stepCreateServer) Run(ctx context.Context, state multistep.StateBag) mu
 
 	serverIP := selectedServerIP(server, c.SSHInterface)
 	if serverIP == "" {
+		if c.SSHInterface != "" {
+			return errorHandler(state, ui, "", fmt.Errorf("Could not find available ip for ssh_interface %q", c.SSHInterface))
+		}
 		return errorHandler(state, ui, "", fmt.Errorf("Could not find available ip"))
 	}
 	state.Put(StateServerIP, serverIP)
