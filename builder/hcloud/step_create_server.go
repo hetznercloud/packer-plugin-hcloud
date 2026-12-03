@@ -322,13 +322,14 @@ func getPrimaryIP(ctx context.Context, client *hcloud.Client, publicIP string) (
 }
 
 func firstAvailableIP(server *hcloud.Server) string {
-	switch {
-	case !server.PublicNet.IPv4.IsUnspecified():
-		return publicIPv4(server)
-	case !server.PublicNet.IPv6.IsUnspecified():
-		return publicIPv6(server)
-	case len(server.PrivateNet) > 0:
-		return privateIPv4(server)
+	for _, ip := range []string{
+		publicIPv4(server),
+		publicIPv6(server),
+		privateIPv4(server),
+	} {
+		if ip != "" {
+			return ip
+		}
 	}
 	return ""
 }
