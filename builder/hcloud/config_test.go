@@ -12,26 +12,26 @@ import (
 
 func TestConfigPrepareSSHInterface(t *testing.T) {
 	testCases := []struct {
-		name         string
-		sshInterface string
-		wantErr      string
+		name    string
+		value   string
+		wantErr string
 	}{
 		{
-			name:         "public_ipv4",
-			sshInterface: "public_ipv4",
+			name:  "public_ipv4",
+			value: "public_ipv4",
 		},
 		{
-			name:         "public_ipv6",
-			sshInterface: "public_ipv6",
+			name:  "public_ipv6",
+			value: "public_ipv6",
 		},
 		{
-			name:         "private_ipv4",
-			sshInterface: "private_ipv4",
+			name:  "private_ipv4",
+			value: "private_ipv4",
 		},
 		{
-			name:         "invalid",
-			sshInterface: "public",
-			wantErr:      "ssh_interface must be one of public_ipv4, public_ipv6, or private_ipv4",
+			name:    "invalid",
+			value:   "public",
+			wantErr: "ssh_interface must be one of public_ipv4, public_ipv6, or private_ipv4",
 		},
 	}
 
@@ -44,7 +44,7 @@ func TestConfigPrepareSSHInterface(t *testing.T) {
 				"location":      "nbg1",
 				"server_type":   "cpx22",
 				"ssh_username":  "root",
-				"ssh_interface": testCase.sshInterface,
+				"ssh_interface": testCase.value,
 			})
 
 			if testCase.wantErr != "" {

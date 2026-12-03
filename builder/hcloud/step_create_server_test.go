@@ -843,43 +843,44 @@ func TestSelectedServerIP(t *testing.T) {
 	}
 	testCases := []struct {
 		name         string
+		server       *hcloud.Server
 		sshInterface string
 		want         string
 	}{
 		{
 			name:         "default",
+			server:       server,
 			sshInterface: "",
 			want:         "1.2.3.4",
 		},
 		{
 			name:         "public_ipv4",
+			server:       server,
 			sshInterface: "public_ipv4",
 			want:         "1.2.3.4",
 		},
 		{
 			name:         "public_ipv6",
+			server:       server,
 			sshInterface: "public_ipv6",
 			want:         "2a01:4f8:1c19:1403::1",
 		},
 		{
 			name:         "private_ipv4",
+			server:       server,
 			sshInterface: "private_ipv4",
 			want:         "10.0.0.1",
 		},
 		{
 			name:         "missing selected ip",
+			server:       &hcloud.Server{},
 			sshInterface: "private_ipv4",
 			want:         "",
 		},
 	}
 	for _, testCase := range testCases {
 		t.Run(testCase.name, func(t *testing.T) {
-			testServer := server
-			if testCase.name == "missing selected ip" {
-				testServer = &hcloud.Server{}
-			}
-			result := selectedServerIP(testServer, testCase.sshInterface)
-			assert.Equal(t, testCase.want, result)
+			assert.Equal(t, testCase.want, selectedServerIP(testCase.server, testCase.sshInterface))
 		})
 	}
 }
