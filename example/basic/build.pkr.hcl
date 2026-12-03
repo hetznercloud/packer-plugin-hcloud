@@ -25,7 +25,7 @@ source "hcloud" "example" {
   server_name = "example-{{ timestamp }}"
 
   ssh_username  = "root"
-  ssh_interface = "public_ipv6"
+  ssh_interface = "public_ipv4"
 
   snapshot_name = "example-{{ timestamp }}"
   snapshot_labels = {
