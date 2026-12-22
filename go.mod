@@ -5,7 +5,7 @@ go 1.26.11
 toolchain go1.27.5
 
 require (
-	github.com/hashicorp/hcl/v2 v2.25.0
+	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/hashicorp/packer-plugin-sdk v0.6.14
 	github.com/hetznercloud/hcloud-go/v2 v2.54.0
 	github.com/mitchellh/mapstructure v1.5.0
